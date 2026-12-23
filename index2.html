@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toy Factory ABC 123</title>
+<meta name="claude:search" content="A learning game for small children in a cheerful toy factory. Tap toy blocks to hear letters A to Z and numbers 1 to 100, spell simple words letter by letter, or play a find-it game and collect stars.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#bfe6ff;--card:#fff;--ink:#24305e;--a:#ff6b6b;--b:#ffd23f;--c:#3bceac;--d:#9b7bff;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c2448;--card:#2b3566;--ink:#f4f6ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1c2448;--card:#2b3566;--ink:#f4f6ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px Fredoka,"Comic Sans MS",sans-serif;text-align:center}
+main{max-width:620px;margin:auto;padding:14px}
+h1{margin:4px 0;font-size:2rem}
+.friends span{position:fixed;z-index:-1;font-size:min(22vw,130px);white-space:nowrap;opacity:.35;pointer-events:none}
+.friends span:nth-child(1){left:-30px;bottom:0}
+.friends span:nth-child(2){right:-30px;bottom:0}
+.friends span:nth-child(3){left:-30px;top:18%}
+.friends span:nth-child(4){right:-30px;top:18%}
+button{font:700 1.1rem Fredoka,"Comic Sans MS",sans-serif;border:0;border-radius:16px;padding:12px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 5px 0 #0003}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #0003}
+button:focus-visible{outline:4px solid var(--ink)}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+nav button.on{background:var(--b);color:#24305e}
+#toy{font-size:4.5rem;line-height:1.2}
+#big{font-size:5rem;font-weight:700;line-height:1.1}
+#say{min-height:2.6em;font-size:1.3rem}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.grid button,.pick button{color:#24305e;background:var(--b);font-size:1.7rem;padding:14px 0}
+.grid button:nth-child(4n+2){background:var(--c)}
+.grid button:nth-child(4n+3){background:var(--a)}
+.grid button:nth-child(4n){background:var(--d)}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pick button{font-size:3rem;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="friends" aria-hidden="true"><span>🧸💤</span><span>🧸🌙</span><span>🧸⭐</span><span>🧸💤</span></div>
+<main>
+<h1>Toy Factory</h1>
+<nav id="tabs"></nav>
+<div id="toy">🧸</div>
+<div id="big"></div>
+<div id="say" aria-live="polite"></div>
+<div id="area"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const words="Apple🍎,Ball⚽,Cat🐱,Dog🐶,Elephant🐘,Fish🐟,Grapes🍇,Hat🎩,Ice cream🍦,Juice🧃,Kite🪁,Lion🦁,Moon🌙,Nest🪺,Orange🍊,Pig🐷,Queen👸,Rabbit🐰,Sun☀️,Train🚂,Umbrella☂️,Violin🎻,Whale🐳,Xylophone🎶,Yo-yo🪀,Zebra🦓".split(",").map(s=>{const m=s.match(/^([A-Za-z -]+)(.+)$/);return{w:m[1],e:m[2]}});
+const ABC=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"],toys=["🧸","🤖","🦄","🐥","🦖","🐙"];
+let mode=0,page=0,max=10,target,last,stars=0;
+function speak(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\b[A-Z]{2,}\b/g,s=>s.toLowerCase()));u.rate=.8;u.pitch=1.3;u.lang="en-IN";const v=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),f=[/neerja|veena|heera/i,/female|samantha|zira|aria|jenny|sonia|karen|moira|tessa/i].map(r=>v.find(x=>r.test(x.name))).find(Boolean);if(f){u.voice=f;u.lang=f.lang}speechSynthesis.speak(u)}
+function btn(parent,text,fn){const b=document.createElement("button");b.textContent=text;b.onclick=fn;parent.append(b);return b}
+function box(cls){const d=document.createElement("div");d.className=cls;$("area").append(d);return d}
+function show(big,say,toy){$("big").textContent=big;$("say").textContent=say;$("toy").textContent=toy}
+const names=["ABC","123","Find letter","Find number","Spelling"];
+function go(m){mode=m;$("tabs").innerHTML="";names.forEach((n,i)=>{const b=btn($("tabs"),n,()=>go(i));if(i===m)b.className="on"});draw()}
+function draw(){
+ $("area").innerHTML="";
+ if(mode===0){show("","Can you tap a letter?","🧸");const g=box("grid");ABC.forEach((l,i)=>btn(g,l,()=>{const x=words[i];show(l+" "+l.toLowerCase(),l+" is for "+x.w+": "+[...x.w.toUpperCase().replace(/[^A-Z]/g,"")].join(" "),x.e);speak(l+". "+l+" is for "+x.w+". "+[...x.w.toUpperCase().replace(/[^A-Z]/g,"")].join(", "));scrollTo(0,0)}))}
+ else if(mode===1){show("","Can you tap a number?","🤖");const r=box("row");btn(r,"Back",()=>{page=(page+9)%10;draw()});const s=document.createElement("b");s.textContent=(page*10+1)+" to "+(page*10+10);r.append(s);btn(r,"Next",()=>{page=(page+1)%10;draw()});
+  const g=box("grid");for(let n=page*10+1;n<=page*10+10;n++)btn(g,n,()=>{show(n,n<=10?"⭐".repeat(n):Math.floor(n/10)+" tens and "+n%10+" ones",toys[n%6]);speak(String(n))})}
+ else if(mode===4)spell();
+ else{if(mode===3){const r=box("row");[10,20,50,100].forEach(v=>{const b=btn(r,"Up to "+v,()=>{max=v;draw()});if(v===max)b.style.outline="4px solid var(--d)"})}ask()}
+}
+const groups=`Short vowels|bat🦇,cat🐱,rat🐀,mat🟫,van🚐,pan🍳,man👨,fan🪭,bed🛏️,pen🖊️,hen🐔,net🥅,leg🦵,pig🐷,bin🗑️,tin🥫,dog🐶,box📦,cup🥤,sun☀️
+Blends|flag🚩,frog🐸,crab🦀,drum🥁,ship🚢,fish🐟,dish🍽️,shop🏪,chip🍟,tree🌳,stop🛑,star⭐,duck🦆,sock🧦,brick🧱
+Long vowels|cake🎂,bike🚲,kite🪁,nose👃,home🏠,rose🌹,cube🧊,boat⛵,coat🧥,rain🌧️,train🚂,leaf🍃,seed🌱,moon🌙,book📖
+Food|apple🍎,mango🥭,pear🍐,grape🍇,plum🟣,rice🍚,bread🍞,egg🥚,milk🥛,tea🍵,corn🌽,jam🍯
+Animals|bird🐦,bear🐻,deer🦌,lion🦁,wolf🐺,goat🐐,cow🐄,horse🐴,ant🐜,bee🐝,tree🌳,leaf🍃,sun☀️,moon🌙
+Home & school|chair🪑,table🍽️,door🚪,bed🛏️,cup🥤,mug☕,jug🏺,bag🎒,pen🖊️,book📖,bus🚌,car🚗,van🚐,house🏡
+Me|eye👁️,ear👂,nose👃,hand✋,foot🦶,boy👦,girl👧,baby👶,go🟢,see👀`.split("\n").map(line=>{const[name,list]=line.split("|");return{name,words:list.split(",").map(s=>{const m=s.match(/^([a-z]+)(.+)$/);return{w:m[1].toUpperCase(),e:m[2]}})}});
+let word=0,group=0;
+function spell(){
+ $("area").innerHTML="";
+ const easy=groups[group].words,{w,e}=easy[word];
+ const tabs=box("row");groups.forEach((x,i)=>{const t=btn(tabs,x.name,()=>{group=i;word=0;spell()});if(i===group)t.style.outline="4px solid var(--d)"});let at=0;
+ const hint=()=>[...w].map((c,i)=>i<at?c:"_").join(" ");
+ show(w,hint(),e);speak("Can you spell "+w+"?");
+ const g=box("pick");
+ function choices(){
+  g.innerHTML="";
+  const s=new Set([w[at]]);while(s.size<3)s.add(ABC[Math.random()*26|0]);
+  [...s].sort(()=>Math.random()-.5).forEach(l=>btn(g,l,()=>{
+   if(l!==w[at]){const t="You picked "+l+". That's okay, try again.";$("say").textContent=t+"  "+hint();speak(t);return}
+   at++;$("say").textContent=hint();
+   if(at<w.length){const c=cheer();$("say").textContent=c+" "+l+"  "+hint();speak(c+" "+l);choices()}
+   else{stars++;g.innerHTML="";$("toy").textContent="🎉";$("say").textContent="⭐ "+stars+" Good job! You spelled "+w+"!";speak("Good job! "+[...w].join(", ")+". "+w)}
+  }));
+ }
+ choices();
+ const r=box("row");btn(r,"🔊 Hear again",()=>speak("Can you spell "+w+"?"));btn(r,"Next word",()=>{word=(word+1)%easy.length;spell()});
+}
+const cheers=["Good job!","Well done!","Super!","Great work!","You did it!"],cheer=()=>cheers[Math.random()*cheers.length|0];
+function ask(){
+ const pool=mode===2?ABC:Array.from({length:max},(_,i)=>i+1),set=new Set();
+ while(set.size<3)set.add(pool[Math.random()*pool.length|0]);
+ const opts=[...set];do target=opts[Math.random()*3|0];while(target===last);last=target;
+ show("⭐ "+stars,"Find "+target,toys[stars%6]);speak("Find "+target);
+ document.querySelector(".pick")?.remove();document.querySelector(".again")?.remove();
+ const g=box("pick"),m=mode;let done=false;
+ opts.forEach(o=>btn(g,o,()=>{if(done)return;
+  if(o===target){done=true;stars++;const c=cheer();show("⭐ "+stars,c+" You picked "+o,"🎉");speak(c+" You picked "+o);setTimeout(()=>{if(mode===m&&g.isConnected)ask()},3200)}
+  else{const t="You picked "+o+". That's okay, try again. Find "+target;$("say").textContent=t;speak(t)}}));
+ const r=box("row again");btn(r,"🔊 Hear again",()=>speak("Find "+target));
+}
+window.speechSynthesis&&speechSynthesis.getVoices();
+go(0);
+</script>
+</body>
+</html>
